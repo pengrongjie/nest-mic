@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  user-service:
+    build: ./services/user-service
+    ports:
+      - '5001:5001'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./proto:/app/proto
+    networks:
+      - microservices
+
+  product-service:
+    build: ./services/product-service
+    ports:
+      - '5002:5002'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./proto:/app/proto
+    networks:
+      - microservices
+
+  order-service:
+    build: ./services/order-service
+    ports:
+      - '5003:5003'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./proto:/app/proto
+    networks:
+      - microservices
+
+  api-gateway:
+    build: ./gateway
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./proto:/app/proto
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+    networks:
+      - microservices
+
+networks:
+  microservices:
+    driver: bridge
